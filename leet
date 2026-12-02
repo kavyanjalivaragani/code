@@ -1,0 +1,78 @@
+
+#include <iostream>
+#include <vector>
+#include <stack>
+using namespace std;
+
+class Solution {
+public:
+    vector<double> getCollisionTimes(vector<vector<int>>& cars) {
+
+        int n = cars.size();
+
+        vector<double> ans(n, -1.0);
+        stack<int> st;
+
+        for (int i = n - 1; i >= 0; i--) {
+
+            while (!st.empty()) {
+
+                int j = st.top();
+
+                // Case 1: Current car cannot catch the car ahead
+                if (cars[i][1] <= cars[j][1]) {
+                    st.pop();
+                }
+
+                else {
+
+                    // Calculate collision time
+                    double time = (double)(cars[j][0] - cars[i][0]) /
+                                  (cars[i][1] - cars[j][1]);
+
+                    // Check whether the car ahead collides later
+                    if (ans[j] == -1.0 || time <= ans[j]) {
+                        ans[i] = time;
+                        break;
+                    }
+
+                    st.pop();
+                }
+            }
+
+            // Add current car to stack
+            st.push(i);
+        }
+
+        return ans;
+    }
+};
+
+int main() {
+
+    int n;
+    cout << "Enter number of cars: ";
+    cin >> n;
+
+    vector<vector<int>> cars(n, vector<int>(2));
+
+    cout << "Enter position and speed of each car:\n";
+
+    for (int i = 0; i < n; i++) {
+        cin >> cars[i][0] >> cars[i][1];
+    }
+
+    Solution obj;
+
+    vector<double> ans = obj.getCollisionTimes(cars);
+
+    cout << "Collision times:\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << ans[i] << " ";
+    }
+
+    cout << endl;
+
+    return 0;
+}
